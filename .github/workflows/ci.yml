@@ -24,7 +24,7 @@ jobs:
           cache-dependency-path: 'backend/package-lock.json'
       - name: Instalar dependencias
         run: npm ci
-       - name: Analisis estatico con ESLint
+      - name: Analisis estatico con ESLint
         run: npm run lint
       - name: Pruebas Jest y cobertura de PersonaService
         run: npm test -- --runInBand --coverage --collectCoverageFrom=src/persona/persona.service.ts
