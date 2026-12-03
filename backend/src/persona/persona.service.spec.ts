@@ -5,7 +5,6 @@ import { Persona } from './entities/persona.entity';
 import { jest, describe, beforeEach, it, expect } from '@jest/globals';
 import { NotFoundException } from '@nestjs/common';
 import { CreatePersonaDto } from './dto/create-persona.dto';
-import { Repository } from 'typeorm';
 
 describe('PersonaService', () => {
   let service: PersonaService;
@@ -121,14 +120,18 @@ describe('PersonaService', () => {
 
   it('C06: error save', async () => {
     const persona = ejemplo();
-
     const dto: CreatePersonaDto = {
       nombres: persona.nombres,
       apellidos: persona.apellidos,
       identificacion: persona.identificacion,
       correo: persona.correo,
     };
+    repo.create.mockReturnValue(persona);
+    repo.save.mockRejectedValue(new Error('Error al guardar'),
+    );
 
+    await expect(service.create(dto))
+      .rejects.toThrow('Error al guardar');
   });
 
   it('C07: guarda cambios parciales', async () => {
