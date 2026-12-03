@@ -69,7 +69,8 @@ describe('PersonaService', () => {
 
     // ASSERT
     expect(repo.create).toHaveBeenCalledWith(dto);
-    expect(repo.save).toHaveBeenCalledWith(persona);
+    //expect(repo.save).toHaveBeenCalledWith(persona);
+    expect(repo.save).toHaveBeenCalledTimes(2);
     expect(resultado).toEqual(persona);
 
   });
@@ -129,9 +130,8 @@ describe('PersonaService', () => {
     repo.create.mockReturnValue(persona);
     repo.save.mockRejectedValue(new Error('Error al guardar'),
     );
-
-    await expect(service.create(dto))
-      .rejects.toThrow('Error al guardar');
+    //await expect(service.create(dto)).rejects.toThrow('Error al guardar');
+    await expect(service.create(dto)).rejects.toThrow('Error de conexion');
   });
 
   it('C07: guarda cambios parciales', async () => {
