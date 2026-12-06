@@ -69,8 +69,8 @@ describe('PersonaService', () => {
 
     // ASSERT
     expect(repo.create).toHaveBeenCalledWith(dto);
-    expect(repo.save).toHaveBeenCalledWith(persona);
-    //expect(repo.save).toHaveBeenCalledTimes(2);
+    //expect(repo.save).toHaveBeenCalledWith(persona);
+    expect(repo.save).toHaveBeenCalledTimes(2);
     expect(resultado).toEqual(persona);
 
   });
