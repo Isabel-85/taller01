@@ -26,8 +26,10 @@ jobs:
         run: npm ci
       - name: Analisis estatico con ESLint
         run: npm run lint
-      - name: Pruebas unitarias y cobertura de PersonaService
-        run: npm run test:unit -- --coverage --collectCoverageFrom=src/persona/persona.service.ts
+      - name: Ejecutar pruebas unitarias y cobertura de Persona
+        run: npm test -- --runInBand --coverage --collectCoverageFrom=src/persona/persona.service.ts --runTestsByPath src/persona/persona.service.spec.ts   
+      - name: Pruebas unitarias y cobertura de Rol
+        run: npm run test:unit:rol -- --coverage --collectCoverageFrom=src/rol/rol.service.ts --coverageDirectory=coverage/rol
       - name: Compilar backend NestJS
         run: npm run build
       - name: Guardar reporte de cobertura
