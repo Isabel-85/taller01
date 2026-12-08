@@ -1,3 +1,4 @@
+import { RolModule } from './rol/rol.module';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Module } from '@nestjs/common';
@@ -9,7 +10,7 @@ import { PersonaModule } from './persona/persona.module';
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
-  imports: [
+  imports: [RolModule, 
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: '../.env',
@@ -20,7 +21,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       useFactory: (configService: ConfigService) => ({
         type: 'postgres',
         host: 'localhost',
-        port: 5434,
+        port: 5433,
         username: 'biblioteca',
         password: configService.getOrThrow<string>('POSTGRES_PASSWORD'),
         database: 'biblioteca_db',
