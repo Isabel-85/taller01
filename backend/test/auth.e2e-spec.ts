@@ -24,7 +24,7 @@ describe('Lab04: integración + HTTP + PostgreSQL de pruebas', () => {
       throw new Error('Protección: ejecutar SOLO contra DB_NAME=biblioteca_test');
     }
     // Importación diferida: primero se confirma el nombre de BD de pruebas.
-    const { AppModule } = await import('../src/app.module');
+    const { AppModule } = await import('../src/app.module.js');
     const module = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(MailService)
       .useValue({ enviarCodigo: async (_correo: string, codigo: string) => { codigoRecibido = codigo; } })

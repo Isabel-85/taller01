@@ -134,9 +134,18 @@ export class AuthService {
   }
 
   async login(dto: LoginDto) {
-    // IMPLEMENTAR MANUALMENTE: validar credenciales, correo y emitir JWT.
-    // No se entrega una cuenta autenticada hasta completar este paso.
-    throw new UnauthorizedException('Inicio de sesión pendiente de implementar');
+    const usuario = await this.usuarios.findOneBy({username:dto.username});
+
+    if(!usuario || !usuario.estado || !(await compare(dto.password, usuario.password_hash)))
+     throw new UnauthorizedException('Inicio de sesión pendiente de implementar');
+
+    if(!usuario.correo_verificado)
+      throw new UnauthorizedException('Primero verifiqe su correo');
+
+    const access_token= await this.jwt.signAsync({
+      sub: usuario.id_usuario, username: usuario.username,
+    });
+    return {access_token, token_type:'Bearer', expires_in: '30m'}
   }
 
   async listarUsuarios() {

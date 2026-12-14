@@ -84,3 +84,69 @@ jobs:
 
       - name: Ejecutar pruebas de integracion
         run: npm run test:integration
+  
+  integrar-auth:
+    name: Pruebas de autenticacion JWT, OTP y roles
+    needs: validar-backend
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: backend
+
+    env:
+        POSTGRES_PASSWORD: ${{ secrets.DB_TEST_PASSWORD }}
+        JWT_SECRET: ci_jwt_exclusivo_para_pruebas_2026
+        OTP_PEPPER: ci_otp_exclusivo_para_pruebas_2026
+        DB_NAME: biblioteca_test
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: biblioteca
+          POSTGRES_PASSWORD: ${{ secrets.DB_TEST_PASSWORD }}
+          POSTGRES_DB: biblioteca_test
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U biblioteca -d biblioteca_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v6
+
+      - name: Configurar Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Preparar base de autenticacion
+        run: |
+          if ! command -v psql >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq postgresql-client
+          fi
+
+          export PGPASSWORD="$POSTGRES_PASSWORD"
+
+          sed -e '/^\\restrict /d' -e '/^\\unrestrict /d' ../database/01_schema.sql > /tmp/schema.sql
+
+          psql -h 127.0.0.1 -p 5435 -U biblioteca -d biblioteca_test -v ON_ERROR_STOP=1 -f /tmp/schema.sql
+
+          psql -h 127.0.0.1 -p 5435 -U biblioteca -d biblioteca_test -v ON_ERROR_STOP=1 -f ../database/02_auth.sql
+
+      - name: Pruebas unitarias OTP
+        run: npm test -- codigo.service.spec.ts --runInBand
+
+      - name: Pruebas HTTP de autenticacion y autorizacion
+        run: npm run test:e2e:lab04
+ 
