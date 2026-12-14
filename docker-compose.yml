@@ -11,6 +11,14 @@ services:
       - "5433:5432"
     volumes:
       - biblioteca_pgdata:/var/lib/postgresql/data
- 
+
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped    
+    ports:
+      - '127.0.0.1:8025:8025'  # bandeja web de correos
+      - '127.0.0.1:1025:1025'  # Permite que NestJS envíe correos mediante SMTP.
+
 volumes:
   biblioteca_pgdata:
+
