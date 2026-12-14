@@ -60,7 +60,7 @@ jobs:
           POSTGRES_DB: biblioteca_test_db
 
         ports:
-          - 5435:5432
+          - 5433:5432
 
         options: >-
           --health-cmd "pg_isready -U biblioteca_test -d biblioteca_test_db"
@@ -87,7 +87,7 @@ jobs:
   
   integrar-auth:
     name: Pruebas de autenticacion JWT, OTP y roles
-    needs: validar-backend
+    needs: integracion-postgresql
     runs-on: ubuntu-latest
 
     defaults:
@@ -140,9 +140,9 @@ jobs:
 
           sed -e '/^\\restrict /d' -e '/^\\unrestrict /d' ../database/01_schema.sql > /tmp/schema.sql
 
-          psql -h 127.0.0.1 -p 5435 -U biblioteca -d biblioteca_test -v ON_ERROR_STOP=1 -f /tmp/schema.sql
+          psql -h 127.0.0.1 -p 5433 -U biblioteca -d biblioteca_test -v ON_ERROR_STOP=1 -f /tmp/schema.sql
 
-          psql -h 127.0.0.1 -p 5435 -U biblioteca -d biblioteca_test -v ON_ERROR_STOP=1 -f ../database/02_auth.sql
+          psql -h 127.0.0.1 -p 5433 -U biblioteca -d biblioteca_test -v ON_ERROR_STOP=1 -f ../database/02_auth.sql
 
       - name: Pruebas unitarias OTP
         run: npm test -- codigo.service.spec.ts --runInBand
