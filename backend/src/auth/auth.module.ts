@@ -14,6 +14,10 @@ import { MailService } from './mail.service';
 import { RolesGuard } from './roles.guard';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
+import { SesionController } from './sesion.controller';
+import { SesionService } from './sesion.service';
+import { AdminUsuariosController } from './admin-usuarios.controller';
+import { AdminUsuariosService } from './admin-usuarios.service';
 
 @Module({
   imports: [
@@ -30,8 +34,12 @@ import { PassportModule } from '@nestjs/passport';
 
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 60 }]),
   ],
-  controllers: [AuthController],
-  providers: [AuthService, CodigoService, MailService, JwtStrategy, RolesGuard,
+  controllers: [
+    AuthController,
+    SesionController,
+    AdminUsuariosController,
+  ],
+  providers: [AuthService, CodigoService, MailService, JwtStrategy, RolesGuard, SesionService, AdminUsuariosService,
     { provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AuthModule {}
